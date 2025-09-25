@@ -1,0 +1,15 @@
+# Web framework
+flask
+
+# For loading .env files
+python-dotenv
+
+# PostgreSQL database driver
+psycopg2-binary
+
+# LLM Provider Libraries
+openai
+anthropic
+
+# For settings validation (optional but recommended)
+# pydantic
