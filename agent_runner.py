@@ -1,15 +1,20 @@
 import json
 from typing import Dict, Any
 
-# Import the centralized settings
 from config import settings
 from providers.base import BaseLLMProvider, LLMResponse
 from providers.openai import OpenAIProvider
 from providers.anthropic import AnthropicProvider
 
-# --- Database Connection (Placeholder) ---
+# --- Database Interaction (Placeholder) ---
 def get_agent_config_from_db(agent_id: str) -> Dict[str, Any] | None:
+    """
+    Fetches the active configuration for an agent from the database.
+    This function is a placeholder for a real database query.
+    """
     print(f"DATABASE: Querying for agent_id: {agent_id}")
+    # In a real implementation, this would execute a SQL query against the database.
+    # For demonstration, we return a mock response.
     if agent_id == "customer_support_gpt":
         return {
             "provider": "openai",
@@ -20,11 +25,11 @@ def get_agent_config_from_db(agent_id: str) -> Dict[str, Any] | None:
         }
     return None
 
-# --- Updated Provider Factory ---
+# --- Provider Factory ---
 def get_provider(provider_name: str) -> BaseLLMProvider:
     """
     Returns an instance of the specified LLM provider, injecting the
-    necessary API key from our centralized configuration.
+    necessary API key from the application's configuration.
     """
     if provider_name == "openai":
         if not settings.OPENAI_API_KEY:
@@ -39,8 +44,12 @@ def get_provider(provider_name: str) -> BaseLLMProvider:
     else:
         raise ValueError(f"Unsupported provider: {provider_name}")
 
-# --- The Main Orchestrator (No changes needed here) ---
+# --- Core Service Logic ---
 def run_agent(agent_id: str, user_question: str) -> Dict[str, Any]:
+    """
+    Orchestrates running an agent by fetching its config from the database
+    and using the appropriate LLM provider.
+    """
     try:
         config = get_agent_config_from_db(agent_id)
         if not config:
@@ -50,6 +59,7 @@ def run_agent(agent_id: str, user_question: str) -> Dict[str, Any]:
         final_prompt = config["prompt_template"].format(user_question=user_question)
         llm_response = provider.generate(final_prompt, **config["parameters"])
 
+        # Log the result with critical versioning information for evaluation.
         log_entry = {
             "agent_id": agent_id,
             "prompt_version_id": config["prompt_version_id"],
